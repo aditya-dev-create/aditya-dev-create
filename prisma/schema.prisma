@@ -1,0 +1,13 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+enum Role { ADMIN READER }
+enum Status { DRAFT PUBLISHED ARCHIVED }
+model User { id String @id @default(cuid()) email String @unique passwordHash String role Role @default(ADMIN) bookmarks Bookmark[] createdAt DateTime @default(now()) updatedAt DateTime @updatedAt }
+model Chapter { id String @id @default(cuid()) slug String @unique title String subtitle String? icon String? preview String? body String status Status @default(DRAFT) readingTime String? position Int @default(0) moodIcon String? favoriteQuote String? reflection String? completion Int @default(0) pages Page[] photos Photo[] videos Video[] voiceNotes VoiceNote[] bookmarks Bookmark[] createdAt DateTime @default(now()) updatedAt DateTime @updatedAt }
+model Page { id String @id @default(cuid()) chapterId String chapter Chapter @relation(fields:[chapterId], references:[id], onDelete:Cascade) title String? markdown String order Int @default(0) createdAt DateTime @default(now()) updatedAt DateTime @updatedAt }
+model Photo { id String @id @default(cuid()) chapterId String? chapter Chapter? @relation(fields:[chapterId], references:[id], onDelete:SetNull) url String caption String? alt String createdAt DateTime @default(now()) }
+model Video { id String @id @default(cuid()) chapterId String? chapter Chapter? @relation(fields:[chapterId], references:[id], onDelete:SetNull) url String caption String? createdAt DateTime @default(now()) }
+model VoiceNote { id String @id @default(cuid()) chapterId String? chapter Chapter? @relation(fields:[chapterId], references:[id], onDelete:SetNull) url String title String duration Int? transcript String? createdAt DateTime @default(now()) }
+model Bookmark { id String @id @default(cuid()) userId String? user User? @relation(fields:[userId], references:[id], onDelete:SetNull) chapterId String chapter Chapter @relation(fields:[chapterId], references:[id], onDelete:Cascade) progress Int @default(0) note String? createdAt DateTime @default(now()) updatedAt DateTime @updatedAt }
+model Music { id String @id @default(cuid()) title String url String mood String? isDefault Boolean @default(false) createdAt DateTime @default(now()) }
+model Setting { id String @id @default(cuid()) key String @unique value Json updatedAt DateTime @updatedAt }
